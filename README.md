@@ -87,4 +87,4 @@ On one laptop, with the full Docker setup:
 
 ## How it works
 
-See [docs/DESIGN.md](docs/DESIGN.md) for the plan, system design, database, API and decisions.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system architecture, sequence flow, grounding guardrails, and scaling analysis, and [docs/DESIGN.md](docs/DESIGN.md) for the compact design and decision log.
