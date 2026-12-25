@@ -61,7 +61,7 @@ export function ChatPanel({ m }: { m: MatchClient }) {
   const items = m.chat && grouped(m.chat.filter((c) => !hidden.includes(c.user.id)));
   const rooms: [Room, string][] = [['all', 'Everyone'], ['a', m.team(0)?.name.split(' ')[1] ?? 'Home'], ['b', m.team(1)?.name.split(' ')[1] ?? 'Away']];
   return (
-    <section className="flex h-[calc(100dvh-24rem)] min-h-80 flex-col sm:h-[min(40rem,calc(100dvh-19rem))]" aria-label="Fan chat">
+    <section className="flex h-[calc(100dvh-26rem)] min-h-72 flex-col sm:h-[min(40rem,calc(100dvh-19rem))]" aria-label="Fan chat">
       <div role="group" aria-label="Chat room" className="mb-2 flex gap-1.5">
         {rooms.map(([r, l]) => <button key={r} aria-pressed={m.room === r} onClick={() => pickRoom(r)} className={`min-h-11 min-w-0 flex-1 truncate rounded-md border-2 px-2 text-sm font-bold ${m.room === r ? 'border-lamp' : 'border-line text-muted'}`}>{l}</button>)}
       </div>
@@ -108,7 +108,7 @@ export function ChatPanel({ m }: { m: MatchClient }) {
           <button className="btn btn-lamp !px-3.5" disabled={!m.canAct || busy || !text.trim()} aria-label="Send message"><Send size={19} aria-hidden /></button>
         </div>
         <div className="mt-1.5 flex min-h-5 items-start justify-between gap-3 text-sm">
-          <p id="chat-note" className={error ? 'font-semibold text-cherry' : 'text-muted'} aria-live="polite">{error || (text.length > 200 ? `${280 - text.length} characters left` : '')}</p>
+          <p id="chat-note" className={error ? 'font-semibold text-cherry' : 'text-muted'} aria-live="polite">{error || (text.length > 200 ? `${280 - text.length} characters left` : 'Auto-moderated · 5 msgs / 10s')}</p>
           {hidden.length > 0 && <button type="button" className="shrink-0 font-semibold text-muted underline underline-offset-4" onClick={() => toggleMute(null)}>Unmute {hidden.length === 1 ? 'the fan you muted' : `${hidden.length} fans`}</button>}
         </div>
       </form>

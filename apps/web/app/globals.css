@@ -56,7 +56,7 @@
 .chip[data-kind='wicket'] { background: var(--cherry-deep); border-color: var(--cherry-deep); color: #fff; }
 .chip[data-kind='extra'] { border-style: dashed; border-color: var(--muted); }
 .chip[data-kind='dot'] { color: var(--muted); }
-.chip[data-kind='blank'] { border-color: var(--line); opacity: 0.45; }
+.chip[data-kind='blank'] { border-color: color-mix(in srgb, var(--muted) 55%, transparent); opacity: 0.72; }
 .chip.fresh { animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
 @keyframes pop { from { transform: scale(0.3); } }
 

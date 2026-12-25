@@ -81,18 +81,18 @@ export function Ask({ m }: { m: MatchClient }) {
     <section aria-labelledby="ask-title">
       <h2 id="ask-title" className="sign text-3xl">Ask the match</h2>
       <p className="mt-1.5 text-muted">English or Hinglish. Every number comes from the balls bowled.</p>
-      <form className="mt-4 flex gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); void ask(text); }}>
+      <form className="mt-3 flex gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); void ask(text); }}>
         <label htmlFor="ask-text" className="sr-only">Your question</label>
         <input id="ask-text" className="field" value={text} maxLength={300} onChange={(e) => setText(e.target.value)} placeholder={mic === 'on' ? 'Listening. Speak now' : mic === 'busy' ? 'Writing it down' : 'Type your question'} autoComplete="off" />
-        {voice && <button type="button" className={`btn !px-3.5 ${mic === 'on' ? 'btn-lamp' : 'btn-line'}`} disabled={mic === 'busy'} onClick={listen} aria-label={mic === 'on' ? 'Stop listening' : 'Ask by voice'} aria-pressed={mic === 'on'}><Mic size={19} aria-hidden /></button>}
-        <button className="btn btn-lamp !px-3.5" disabled={!text.trim()} aria-label="Ask"><ArrowRight size={19} aria-hidden /></button>
+        {voice && <button type="button" className={`btn !px-3.5 ${mic === 'on' ? 'btn-lamp' : 'btn-line'}`} disabled={mic === 'busy'} onClick={listen} aria-label={mic === 'on' ? 'Stop listening' : 'Ask by voice'} title={mic === 'on' ? 'Stop listening' : 'Ask by voice (English or Hinglish)'} aria-pressed={mic === 'on'}><Mic size={19} aria-hidden /></button>}
+        <button className="btn btn-lamp !px-3.5" disabled={!text.trim()} aria-label="Ask" title="Send question"><ArrowRight size={19} aria-hidden /></button>
       </form>
       {voice && (
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted" role="group" aria-label="Voice language">Voice:
-          {([['en-IN', 'English'], ['hi-IN', 'Hindi']] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={lang === v} onClick={() => setLang(v)} className={`min-h-11 px-2 font-semibold underline-offset-4 ${lang === v ? 'text-text underline decoration-lamp decoration-2' : ''}`}>{l}</button>)}
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted" role="group" aria-label="Voice language" title="Sets microphone and spoken-answer language">Voice:
+          {([['en-IN', 'English'], ['hi-IN', 'Hindi']] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={lang === v} onClick={() => setLang(v)} title={`Use ${l} for voice input and audio playback`} className={`min-h-11 px-2 font-semibold underline-offset-4 ${lang === v ? 'text-text underline decoration-lamp decoration-2' : ''}`}>{l}</button>)}
         </div>
       )}
-      <p className="min-h-5 text-sm font-semibold text-cherry" aria-live="polite">{note}</p>
+      <p className="min-h-4 text-sm font-semibold text-cherry" aria-live="polite">{note}</p>
       <ul className="mt-1 grid gap-3" aria-live="polite">
         {cards.map((c) => (
           <li key={c.id} className="feed-row rounded-lg bg-board-2 p-4">
@@ -101,15 +101,15 @@ export function Ask({ m }: { m: MatchClient }) {
               <>
                 <p className="nums mt-1.5 text-[1.08rem] font-semibold">{c.a.answer}</p>
                 <div className="mt-2 flex items-center justify-between gap-3 text-sm text-muted">
-                  <span className="nums">{c.a.source === 'refusal' ? 'Not in the match data' : `${c.a.source === 'offline' ? 'Saved on this phone, at' : 'Match data at'} ${c.a.asOf.overs} overs, ball ${c.a.asOf.seq}`}</span>
-                  <button className="grid size-11 place-items-center rounded-md hover:bg-board" onClick={() => speak(c.a!.answer)} aria-label="Read the answer aloud"><Volume2 size={18} aria-hidden /></button>
+                  <span className="nums" title={c.a.source === 'refusal' ? undefined : `Live sequence #${c.a.asOf.seq}`}>{c.a.source === 'refusal' ? 'Not in the match data' : `${c.a.source === 'offline' ? 'Saved on this phone, at' : 'Match data at'} ${c.a.asOf.overs} overs`}</span>
+                  <button className="grid size-11 place-items-center rounded-md hover:bg-board" onClick={() => speak(c.a!.answer)} aria-label="Read the answer aloud" title="Read the answer aloud"><Volume2 size={18} aria-hidden /></button>
                 </div>
               </>
             ) : c.error ? <p className="mt-1.5 font-semibold text-cherry">{c.error}</p> : <div role="status" className="skeleton mt-2 h-6 w-2/3" aria-label="Finding the answer" />}
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex flex-wrap gap-2">{IDEAS.map((q) => <button key={q} className="min-h-11 rounded-full border-2 border-line px-4 text-sm font-semibold hover:border-lamp" onClick={() => void ask(q)}>{q}</button>)}</div>
+      <div className="mt-3 flex flex-wrap gap-2">{IDEAS.map((q) => <button key={q} className="min-h-11 rounded-full border-2 border-line px-3.5 text-sm font-semibold hover:border-lamp" onClick={() => void ask(q)}>{q}</button>)}</div>
     </section>
   );
 }

@@ -16,7 +16,7 @@ function ThemeButton() {
   const [day, setDay] = useState(false);
   useEffect(() => setDay(document.documentElement.dataset.theme === 'day'), []);
   const flip = () => { const next = !day; setDay(next); if (next) document.documentElement.dataset.theme = 'day'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('kb:theme', next ? 'day' : 'night'); } catch { /* fine */ } };
-  return <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-board-2" onClick={flip} aria-label={day ? 'Switch to night match colours' : 'Switch to day match colours'}>{day ? <Moon size={20} aria-hidden /> : <Sun size={20} aria-hidden />}</button>;
+  return <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-board-2" onClick={flip} aria-label={day ? 'Switch to night match colours' : 'Switch to day match colours'} title={day ? 'Switch to night theme' : 'Switch to day theme'}>{day ? <Moon size={20} aria-hidden /> : <Sun size={20} aria-hidden />}</button>;
 }
 /** Asks for permission only when the fan taps the bell. */
 function AlertsButton() {
@@ -51,7 +51,7 @@ function AlertsButton() {
       setState('on'); say('Wicket alerts are on, at most one a minute.', 'good');
     } catch (e) { setState(was); say(e instanceof ApiError ? e.message : 'This browser could not turn on alerts.', 'bad'); }
   };
-  return <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-board-2" onClick={toggle} disabled={state === 'busy'} aria-pressed={state === 'on'} aria-label="Wicket alerts">{state === 'on' ? <BellRing size={20} className="text-lamp" aria-hidden /> : <Bell size={20} aria-hidden />}</button>;
+  return <button className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-board-2" onClick={toggle} disabled={state === 'busy'} aria-pressed={state === 'on'} aria-label="Wicket alerts" title={state === 'on' ? 'Wicket push alerts (on)' : 'Turn on wicket push alerts'}>{state === 'on' ? <BellRing size={20} className="text-lamp" aria-hidden /> : <Bell size={20} aria-hidden />}</button>;
 }
 
 export function Header({ children }: { children?: ReactNode }) {

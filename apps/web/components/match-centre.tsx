@@ -82,8 +82,8 @@ export function MatchCentre() {
         </div>
         <p className="sr-only" aria-live={last?.wicket ? 'assertive' : 'polite'}>{last && m.conn === 'live' ? `${last.wicket ? `Wicket! ${m.name(last.wicket.playerId)} is out. ` : ''}${last.score.runs} for ${last.score.wickets}` : ''}</p>
         <div className="grid items-start gap-6 px-4 pt-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.15fr)_minmax(0,1fr)] lg:px-0 lg:pt-0 side:contents">
-          <div className={`gap-5 sm:grid sm:tall:sticky sm:tall:top-56 lg:tall:top-52 side:sticky side:top-1 side:col-start-1 side:row-start-1 side:row-span-3 side:max-h-[calc(100dvh-3.5rem)] side:overflow-y-auto ${tab === 'live' ? 'grid' : 'hidden'}`}>
-            <Ground balls={m.balls} className="[container-type:inline-size]" />
+          <div className={`gap-4 sm:grid sm:tall:sticky sm:tall:top-56 sm:tall:max-h-[calc(100dvh-14.5rem)] sm:tall:overflow-y-auto sm:tall:pr-1 lg:tall:top-52 lg:tall:max-h-[calc(100dvh-13.5rem)] side:sticky side:top-1 side:col-start-1 side:row-start-1 side:row-span-3 side:max-h-[calc(100dvh-3.5rem)] side:overflow-y-auto ${tab === 'live' ? 'grid' : 'hidden'}`}>
+            <Ground balls={m.balls} className="[container-type:inline-size] mx-auto w-full lg:max-w-[360px]" />
             {m.state && m.info && <div className="hidden sm:block"><Worm state={m.state} teams={[m.info.teams[0].name, m.info.teams[1].name]} /></div>}
             {m.state && m.info && <Toss m={m} />}
             <UmpireDesk m={m} />
