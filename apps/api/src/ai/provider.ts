@@ -105,7 +105,7 @@ export class LlmProvider {
     const status = e instanceof HttpError ? e.status : 0;
     const n = (this.misses.get(m.name) ?? 0) + 1;
     this.misses.set(m.name, n);
-    const ms = [401, 403, 404].includes(status) ? 600_000 : status === 429 ? 15_000 : n >= 3 ? 20_000 : 0;
+    const ms = [401, 403, 404].includes(status) ? 600_000 : status === 429 ? 60_000 : n >= 3 ? 20_000 : 0;
     if (ms) this.restUntil.set(m.name, Date.now() + ms);
   }
   /** Commentary and summaries stop at 80% of the day's calls, which leaves room for chat and Ask. */

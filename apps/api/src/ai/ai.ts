@@ -98,21 +98,21 @@ export class AiService {
     return { answer: out.text, asOf, tools: [tool], source: out.source };
   }
 
-  // ---- Commentary: four balls per request, only while someone is watching ----
+  // ---- Commentary: up to eight balls per request, only while someone is watching ----
   private queue: Item[] = [];
   private busy = false;
   private flushTimer: NodeJS.Timeout | null = null;
   private enqueue(ch: Channel, b: BallMessage) {
     if (!this.llm.enabled || Math.max(ch.watching, ch.fans.size) === 0) return;
     this.queue.push({ ch, b, tries: 0 });
-    if (this.queue.length > 12) this.queue.splice(0, this.queue.length - 12);
-    if (this.queue.length >= 4) void this.flush();
-    else this.flushTimer ??= setTimeout(() => void this.flush(), 10_000);
+    if (this.queue.length > 16) this.queue.splice(0, this.queue.length - 16);
+    if (this.queue.length >= 8) void this.flush();
+    else this.flushTimer ??= setTimeout(() => void this.flush(), 20_000);
   }
   private async flush() {
     if (this.busy) return;
     if (this.flushTimer) { clearTimeout(this.flushTimer); this.flushTimer = null; }
-    const batch = this.queue.splice(0, 4);
+    const batch = this.queue.splice(0, 8);
     if (!batch.length) return;
     this.busy = true;
     try {
@@ -129,15 +129,15 @@ export class AiService {
         await this.db.rows("UPDATE commentary SET text = $3, source = 'ai', model = $4, created_at = now() WHERE match_id = $1 AND seq = $2", [ch.id, line.ball.seq, line.text, line.model]);
         this.bus.send(ch.id, 'commentary', { ballSeq: line.ball.seq, text: line.text, source: 'ai' });
       }
-      // A line that failed its checks gets one more try, alongside the next balls. If no model answered at all, two more.
-      for (const item of mine) if (!done.has(item) && item.tries++ < (answered ? 1 : 2)) this.queue.push(item);
+      // A line that failed its checks gets one more try alongside the next balls. If no model answered (429/timeout), keep the instant fallback instead of storm-retrying.
+      if (answered) for (const item of mine) if (!done.has(item) && item.tries++ < 1) this.queue.push(item);
     } catch (e) { this.log.warn((e as Error).message); }
     this.busy = false;
-    if (this.queue.length >= 4) void this.flush();
-    else if (this.queue.length) this.flushTimer ??= setTimeout(() => void this.flush(), 10_000);
+    if (this.queue.length >= 8) void this.flush();
+    else if (this.queue.length) this.flushTimer ??= setTimeout(() => void this.flush(), 20_000);
   }
 
-  /** One request for up to four balls. `text` is missing when a line failed its checks, `raw` when the model said nothing. */
+  /** One request for up to eight balls. `text` is missing when a line failed its checks, `raw` when the model said nothing. */
   async writeLines(balls: BallMessage[], name: (id: string) => string, names: string[]): Promise<{ ball: BallMessage; text?: string; raw?: string; model?: string }[]> {
     const data = balls.map((b, i) => ({ id: i, event: eventOf(b), kind: b.wicket?.kind, region: b.shot && (b.runsBat || b.wicket?.kind === 'caught') ? regionOf(b.shot.angle) : undefined, freeHit: b.freeHit || undefined, slots: Object.keys(commentaryFacts(b, name)) }));
     const reply = await this.llm.generate('commentary', COMMENTATOR, `${JSON.stringify(data)}\nReply as JSON: {"lines":[{"id":0,"text":"..."}]}`,
